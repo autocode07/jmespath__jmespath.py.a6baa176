@@ -27,10 +27,42 @@ def _is_special_integer_case(x, y):
     # Also need to consider that:
     # >>> 0 in [True, False]
     # True
-    if x is 0 or x is 1:
-        return y is True or y is False
-    elif y is 0 or y is 1:
-        return x is True or x is False
+    if _is_boolean_int(x):
+        return isinstance(y, bool)
+    elif _is_boolean_int(y):
+        return isinstance(x, bool)
+
+def _is_boolean_int(num):
+    """
+    For backwards compatibility, Python considers bool to be an int.
+    This causes issues when doing type comparison with isinstance(x, int).
+    This function ensures the value is an actual int respresenting a boolean.
+    """
+    return (
+        not isinstance(num, bool)
+        and isinstance(num, int)
+        and num in (0, 1)
+    )
+
+
+def _is_comparable(x):
+    # The spec doesn't officially support string types yet,
+    # but enough people are relying on this behavior that
+    # it's been added back.  This should eventually become
+    # part of the official spec.
+    return _is_actual_number(x) or isinstance(x, str)
+
+
+def _is_actual_number(x):
+    # We need to handle python's quirkiness with booleans,
+    # specifically:
+    # >>> isinstance(False, int)
+    # True
+    # >>> isinstance(True, int)
+    # True
+    if x is True or x is False:
+        return False
+    return isinstance(x, Number)
 
 
 class Options(object):
@@ -221,7 +253,7 @@ class TreeInterpreter(Visitor):
 
     def visit_not_expression(self, node, value):
         original_result = self.visit(node['children'][0], value)
-        if original_result is 0:
+        if type(original_result) is int and original_result == 0:
             # Special case for 0, !0 should be false, not true.
             # 0 is not a special cased integer in jmespath.
             return False
