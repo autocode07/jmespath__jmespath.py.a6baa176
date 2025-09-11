@@ -519,8 +519,8 @@ class ParsedResult(object):
         self.expression = expression
         self.parsed = parsed
 
-    def search(self, value, options=None):
-        interpreter = visitor.TreeInterpreter(options)
+    def search(self, value):
+        interpreter = visitor.TreeInterpreter()
         result = interpreter.visit(self.parsed, value)
         return result
 

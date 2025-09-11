@@ -194,7 +194,7 @@ class TreeInterpreter(Visitor):
     def visit_multi_select_dict(self, node, value):
         if value is None:
             return None
-        collected = self._dict_cls()
+        collected = self.MAP_TYPE()
         for child in node['children']:
             collected[child['value']] = self.visit(child, value)
         return collected
