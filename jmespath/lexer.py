@@ -142,20 +142,6 @@ class Lexer(object):
     def _consume_literal(self):
         start = self._position
         lexeme = self._consume_until('`').replace('\\`', '`')
-        try:
-            # Assume it is valid JSON and attempt to parse.
-            parsed_json = loads(lexeme)
-        except ValueError:
-            try:
-                # Invalid JSON values should be converted to quoted
-                # JSON strings during the JEP-12 deprecation period.
-                parsed_json = loads('"%s"' % lexeme.lstrip())
-                warnings.warn("deprecated string literal syntax",
-                              PendingDeprecationWarning)
-            except ValueError:
-                raise LexerError(lexer_position=start,
-                                 lexer_value=self._expression,
-                                 message="Bad token %s" % lexeme)
         token_len = self._position - start
         return {'type': 'literal', 'value': parsed_json,
                 'start': start, 'end': token_len}
