@@ -166,7 +166,10 @@ class Functions(with_metaclass(FunctionRegistry, object)):
 
     @signature({'types': ['array-number']})
     def _func_avg(self, arg):
-        return sum(arg) / float(len(arg))
+        if arg:
+            return sum(arg) / float(len(arg))
+        else:
+            return None
 
     @signature({'types': [], 'variadic': True})
     def _func_not_null(self, *arguments):
@@ -199,12 +202,12 @@ class Functions(with_metaclass(FunctionRegistry, object)):
             return arg
         else:
             try:
-                if '.' in arg:
-                    return float(arg)
-                else:
-                    return int(arg)
+                return int(arg)
             except ValueError:
-                return None
+                try:
+                    return float(arg)
+                except ValueError:
+                    return None
 
     @signature({'types': ['array', 'string']}, {'types': []})
     def _func_contains(self, subject, search):
