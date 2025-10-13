@@ -366,22 +366,33 @@ class Parser(object):
     def _parse_multi_select_hash(self):
         pairs = []
         while True:
+            # Parse the key (must be an identifier)
             key_token = self._lookahead_token(0)
-            # Before getting the token value, verify it's
-            # an identifier.
-            self._match_multiple_tokens(
-                token_types=['quoted_identifier', 'unquoted_identifier'])
+            if key_token['type'] not in ['quoted_identifier', 'unquoted_identifier']:
+                raise exceptions.ParseError(
+                    key_token['start'], key_token['value'], key_token['type'],
+                    'Expected identifier for multi-select hash key')
+        
             key_name = key_token['value']
+            self._advance()
+        
+            # Match the colon
             self._match('colon')
-            value = self._expression(0)
-            node = ast.key_val_pair(key_name=key_name, node=value)
-            pairs.append(node)
-            if self._current_token() == 'comma':
-                self._match('comma')
-            elif self._current_token() == 'rbrace':
-                self._match('rbrace')
+        
+            # Parse the value expression
+            value = self._expression()
+        
+            # Add the key-value pair
+            pairs.append((key_name, value))
+        
+            # Check if we're done or need to continue
+            if self._current_token() == 'rbrace':
                 break
-        return ast.multi_select_dict(nodes=pairs)
+            else:
+                self._match('comma')
+    
+        self._match('rbrace')
+        return ast.multi_select_hash(pairs)
 
     def _parse_projection_rhs(self, binding_power):
         # Parse the right hand side of the projection.
