@@ -120,11 +120,6 @@ class Lexer(object):
         return self._current
 
     def _consume_until(self, delimiter):
-        # Consume until the delimiter is reached,
-        # allowing for the delimiter to be escaped with "\".
-        start = self._position
-        buff = ''
-        self._next()
         while self._current != delimiter:
             if self._current == '\\':
                 buff += '\\'
@@ -135,9 +130,14 @@ class Lexer(object):
                                  message="Unclosed %s delimiter" % delimiter)
             buff += self._current
             self._next()
+        # Consume until the delimiter is reached,
+        # allowing for the delimiter to be escaped with "\".
+        start = self._position
+        self._next()
         # Skip the closing delimiter.
         self._next()
         return buff
+        buff = ''
 
     def _consume_literal(self):
         start = self._position
